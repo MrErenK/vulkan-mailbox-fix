@@ -1,0 +1,99 @@
+plugins {
+	id 'java-library'
+}
+
+base {
+	archivesName = "${archives_base_name}-${project.name}"
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+	withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8'
+	it.options.release = java_version as int
+}
+
+tasks.withType(Javadoc).configureEach {
+	enabled = false
+	classpath = files()
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'NeoForged'
+		url = 'https://maven.neoforged.net/releases'
+	}
+}
+
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+	configurations."$variant".outgoing {
+		capability("$group:$mod_id:$version")
+	}
+}
+
+def localModId = mod_id
+def localModName = mod_name
+def localModAuthor = mod_author
+def localMinecraftVersion = minecraft_version
+def localProjectName = project.name
+
+sourcesJar {
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${localModId}" }
+	}
+}
+
+jar {
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${localModId}" }
+	}
+
+	manifest {
+		attributes([
+			'Specification-Title'   : localModName,
+			'Specification-Vendor'  : localModAuthor,
+			'Specification-Version' : archiveVersion,
+			'Implementation-Title'  : localProjectName,
+			'Implementation-Version': archiveVersion,
+			'Implementation-Vendor' : localModAuthor,
+			'Built-On-Minecraft'    : localMinecraftVersion
+		])
+	}
+}
+
+processResources {
+	var expandProps = [
+		'version'                         : version,
+		'group'                           : project.group,
+		'minecraft_version'               : minecraft_version,
+		'minecraft_version_range'         : minecraft_version_range,
+		'neoforge_minecraft_version_range': neoforge_minecraft_version_range,
+		'min_loader_version'              : min_loader_version,
+		'neoforge_version_range'          : neoforge_version_range,
+		'neoforge_loader_version_range'   : neoforge_loader_version_range,
+		'mod_id'                          : mod_id,
+		'mod_name'                        : mod_name,
+		'mod_author'                      : mod_author,
+		'license'                         : license,
+		'description'                     : mod_description,
+		'java_version'                    : java_version
+	]
+
+	var jsonExpandProps = expandProps.collectEntries { key, value ->
+		[(key): value instanceof String ? value.replace("\n", "\\\\n") : value]
+	}
+
+	filesMatching(['META-INF/neoforge.mods.toml']) {
+		expand expandProps
+	}
+
+	filesMatching(['fabric.mod.json']) {
+		expand jsonExpandProps
+	}
+
+	inputs.properties(expandProps)
+}

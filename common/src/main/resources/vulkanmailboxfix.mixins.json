@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "com.mrerenk.vulkanmailboxfix.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "com.mrerenk.vulkanmailboxfix.mixin.VulkanMailboxFixMixinPlugin",
+	"client": [
+		"VulkanGpuSurface263Mixin",
+		"VulkanGpuSurface262Mixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${description}",
+	"authors": [
+		"${mod_author}"
+	],
+	"contact": {
+		"homepage": "https://github.com/mrerenk/vulkan-mailbox-fix",
+		"sources": "https://github.com/mrerenk/vulkan-mailbox-fix",
+		"issues": "https://github.com/mrerenk/vulkan-mailbox-fix/issues"
+	},
+	"license": "${license}",
+	"icon": "assets/${mod_id}/icon.png",
+	"environment": "client",
+	"mixins": [
+		"${mod_id}.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${min_loader_version}",
+		"minecraft": "${minecraft_version_range}",
+		"java": ">=${java_version}"
+	}
+}
